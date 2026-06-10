@@ -32,17 +32,19 @@ export function useAuth() {
     setProfile(data)
   }
 
-  const signUp = async (email, password, displayName) => {
-    const { data, error } = await supabase.auth.signUp({ email, password })
-    if (error) throw error
-    if (data.user) {
-      await supabase.from('profiles').upsert({
-        id: data.user.id,
+const signUp = async (email, password, displayName) => {
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      data: {
         display_name: displayName || email.split('@')[0]
-      })
+      }
     }
-  }
-
+  })
+  if (error) throw error
+  return data
+}
   const signIn = async (email, password) => {
     const { error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) throw error
