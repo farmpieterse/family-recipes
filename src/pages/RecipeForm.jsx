@@ -5,11 +5,12 @@ import { useRecipes } from '../hooks/useRecipes'
 import { useAuth } from '../hooks/useAuth'
 import PhotoUpload from '../components/ui/PhotoUpload'
 
+
 export default function RecipeForm() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { addRecipe, updateRecipe } = useRecipes()
-  const { user } = useAuth()
+  const { user, profile } = useAuth()
   const isEditing = Boolean(id)
 
   const [categories, setCategories] = useState([])
@@ -19,14 +20,14 @@ export default function RecipeForm() {
   const [savedRecipeId, setSavedRecipeId] = useState(id || null)
   const [existingPhotos, setExistingPhotos] = useState([])
 
-const [form, setForm] = useState({
-  title: '',
-  description: '',
-  history: '',
-  meal_category_id: '',
-  ingredient_category_id: '',
-  loaded_by_name: '',
-})
+  const [form, setForm] = useState({
+    title: '',
+    description: '',
+    history: '',
+    meal_category_id: '',
+    ingredient_category_id: '',
+  })
+
   const [ingredients, setIngredients] = useState([
     { name: '', quantity: '', unit: '' }
   ])
@@ -162,13 +163,16 @@ useEffect(() => {
     setError(null)
 
     try {
-      const recipeData = {
-        ...form,
+    const recipeData = {
+      ...form,
+      meal_category_id: form.meal_category_id || null,
+      ingredient_category_id: form.ingredient_category_id || null,
+      // Only set loaded_by fields on create, not on edit
+      ...(!isEditing && {
         loaded_by: user.id,
-        meal_category_id: form.meal_category_id || null,
-        ingredient_category_id: form.ingredient_category_id || null,
-      }
-
+        loaded_by_name: profile?.display_name || user.email.split('@')[0],
+      }),
+    }
       let recipeId = id
 
       if (isEditing) {
@@ -316,13 +320,6 @@ useEffect(() => {
           <h2 className="text-lg font-semibold text-gray-700 mb-4">Ingredients</h2>
           {ingredients.map((ing, index) => (
             <div key={index} className="flex gap-2 mb-3">
-              <input
-                  name="loaded_by_name"
-                  placeholder="Your name (who is loading this recipe)"
-                  value={form.loaded_by_name}
-                  onChange={handleChange}
-                  className="border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-orange-400"
-                />
              <input
                 placeholder="Ingredient name"
                 value={ing.name}
